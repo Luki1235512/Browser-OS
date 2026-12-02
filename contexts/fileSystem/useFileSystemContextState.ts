@@ -1,39 +1,38 @@
-import type * as IBrowserFS from "browserfs";
-import type IIsoFS from "browserfs/dist/node/backend/IsoFS";
-import type IZipFS from "browserfs/dist/node/backend/ZipFS";
-import type { FSModule } from "browserfs/dist/node/core/FS";
-import type { ApiError } from "browserfs/dist/node/core/api_error";
-import type {
-  BFSCallback,
-  FileSystem,
+import { basename, dirname, isAbsolute, join } from "path";
+import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  type BFSCallback,
+  type FileSystem,
 } from "browserfs/dist/node/core/file_system";
+import { type ApiError } from "browserfs/dist/node/core/api_error";
+import { type FSModule } from "browserfs/dist/node/core/FS";
+import type IZipFS from "browserfs/dist/node/backend/ZipFS";
+import type IIsoFS from "browserfs/dist/node/backend/IsoFS";
+import type * as IBrowserFS from "browserfs";
 import useTransferDialog from "components/system/Dialogs/Transfer/useTransferDialog";
 import { getMimeType } from "components/system/Files/FileEntry/functions";
-import type { InputChangeEvent } from "components/system/Files/FileManager/functions";
 import {
+  type InputChangeEvent,
   getEventData,
   handleFileInputEvent,
   iterateFileName,
   removeInvalidFilenameCharacters,
 } from "components/system/Files/FileManager/functions";
-import type { NewPath } from "components/system/Files/FileManager/useFolder";
+import { type NewPath } from "components/system/Files/FileManager/useFolder";
 import { getFileSystemHandles } from "contexts/fileSystem/core";
 import { isMountedFolder } from "contexts/fileSystem/functions";
-import type {
-  AsyncFS,
-  EmscriptenFS,
-  ExtendedEmscriptenFileSystem,
-  RootFileSystem,
+import useAsyncFs, {
+  type AsyncFS,
+  type EmscriptenFS,
+  type ExtendedEmscriptenFileSystem,
+  type RootFileSystem,
 } from "contexts/fileSystem/useAsyncFs";
-import useAsyncFs from "contexts/fileSystem/useAsyncFs";
 import { useProcesses } from "contexts/process";
-import type { UpdateFiles } from "contexts/session/types";
-import { basename, dirname, isAbsolute, join } from "path";
-import * as BrowserFS from "public/System/BrowserFS/browserfs.min.js";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { type UpdateFiles } from "contexts/session/types";
 import {
   CLIPBOARD_FILE_EXTENSIONS,
   DEFAULT_MAPPED_NAME,
+  DESKTOP_PATH,
   PROCESS_DELIMITER,
   TRANSITIONS_IN_MILLISECONDS,
 } from "utils/constants";
@@ -87,10 +86,6 @@ type FileSystemContextState = AsyncFS & {
 };
 
 const SYSTEM_DIRECTORIES = new Set(["/OPFS"]);
-
-const {
-  FileSystem: { Emscripten, FileSystemAccess },
-} = BrowserFS as IFileSystemAccess & typeof IBrowserFS;
 
 const useFileSystemContextState = (): FileSystemContextState => {
   const asyncFs = useAsyncFs();
@@ -225,26 +220,33 @@ const useFileSystemContextState = (): FileSystemContextState => {
   const mountEmscriptenFs = useCallback(
     async (FS: EmscriptenFS, fsName?: string) =>
       new Promise<string>((resolve, reject) => {
-        Emscripten?.Create({ FS }, (error, newFs) => {
-          const emscriptenFS = newFs as unknown as ExtendedEmscriptenFileSystem;
+        import("public/System/BrowserFS/extrafs.min.js").then((ExtraFS) => {
+          const {
+            FileSystem: { Emscripten },
+          } = ExtraFS as typeof IBrowserFS;
 
-          if (error || !newFs || !emscriptenFS._FS?.DB_NAME) {
-            reject();
-            return;
-          }
+          Emscripten?.Create({ FS }, (error, newFs) => {
+            const emscriptenFS =
+              newFs as unknown as ExtendedEmscriptenFileSystem;
 
-          const dbName =
-            fsName ||
-            `${emscriptenFS._FS?.DB_NAME().replace(/\/+$/, "")}${emscriptenFS
-              ._FS?.DB_STORE_NAME}`;
+            if (error || !newFs || !emscriptenFS._FS?.DB_NAME) {
+              reject();
+              return;
+            }
 
-          try {
-            rootFs?.mount?.(join("/", dbName), newFs);
-          } catch {
-            // Ignore error during mounting
-          }
+            const dbName =
+              fsName ||
+              `${emscriptenFS._FS?.DB_NAME().replace(/\/+$/, "")}${emscriptenFS
+                ._FS?.DB_STORE_NAME}`;
 
-          resolve(dbName);
+            try {
+              rootFs?.mount?.(join("/", dbName), newFs);
+            } catch {
+              // Ignore error during mounting
+            }
+
+            resolve(dbName);
+          });
         });
       }),
     [rootFs]
@@ -270,24 +272,30 @@ const useFileSystemContextState = (): FileSystemContextState => {
 
       return new Promise((resolve, reject) => {
         if (handle instanceof FileSystemDirectoryHandle) {
-          FileSystemAccess?.Create({ handle }, (error, newFs) => {
-            if (error || !newFs) {
-              reject();
-              return;
-            }
+          import("public/System/BrowserFS/extrafs.min.js").then((ExtraFS) => {
+            const {
+              FileSystem: { FileSystemAccess },
+            } = ExtraFS as IFileSystemAccess;
 
-            const systemDirectory = SYSTEM_DIRECTORIES.has(directory);
-            const mappedName =
-              removeInvalidFilenameCharacters(handle.name).trim() ||
-              (systemDirectory ? "" : DEFAULT_MAPPED_NAME);
+            FileSystemAccess?.Create({ handle }, (error, newFs) => {
+              if (error || !newFs) {
+                reject();
+                return;
+              }
 
-            rootFs?.mount?.(join(directory, mappedName), newFs);
-            resolve(systemDirectory ? directory : mappedName);
+              const systemDirectory = SYSTEM_DIRECTORIES.has(directory);
+              const mappedName =
+                removeInvalidFilenameCharacters(handle.name).trim() ||
+                (systemDirectory ? "" : DEFAULT_MAPPED_NAME);
 
-            import("contexts/fileSystem/functions").then(
-              ({ addFileSystemHandle }) =>
-                addFileSystemHandle(directory, handle, mappedName)
-            );
+              rootFs?.mount?.(join(directory, mappedName), newFs);
+              resolve(systemDirectory ? directory : mappedName);
+
+              import("contexts/fileSystem/functions").then(
+                ({ addFileSystemHandle }) =>
+                  addFileSystemHandle(directory, handle, mappedName)
+              );
+            });
           });
         } else {
           reject();
@@ -309,10 +317,10 @@ const useFileSystemContextState = (): FileSystemContextState => {
           }
         };
 
-        import("public/System/BrowserFS/iso_zip_fs.min.js").then((IsoZipFS) => {
+        import("public/System/BrowserFS/extrafs.min.js").then((ExtraFS) => {
           const {
             FileSystem: { IsoFS, ZipFS },
-          } = IsoZipFS as typeof IBrowserFS;
+          } = ExtraFS as typeof IBrowserFS;
 
           if (getExtension(url) === ".iso") {
             IsoFS?.Create({ data: fileData }, createFs);
@@ -512,27 +520,34 @@ const useFileSystemContextState = (): FileSystemContextState => {
       const restoreFsHandles = async (): Promise<void> => {
         restoredFsHandles.current = true;
 
-        Object.entries(await getFileSystemHandles()).forEach(
-          async ([handleDirectory, handle]) => {
-            if (!(await exists(handleDirectory))) {
-              try {
-                mapFs(
-                  SYSTEM_DIRECTORIES.has(handleDirectory)
+        let mappedOntoDesktop = false;
+
+        await Promise.all(
+          Object.entries(await getFileSystemHandles()).map(
+            async ([handleDirectory, handle]) => {
+              if (!(await exists(handleDirectory))) {
+                try {
+                  const mapDirectory = SYSTEM_DIRECTORIES.has(handleDirectory)
                     ? handleDirectory
-                    : dirname(handleDirectory),
-                  handle
-                );
-              } catch {
-                // Ignore failure
+                    : dirname(handleDirectory);
+
+                  await mapFs(mapDirectory, handle);
+
+                  if (mapDirectory === DESKTOP_PATH) mappedOntoDesktop = true;
+                } catch {
+                  // Ignore failure
+                }
               }
             }
-          }
+          )
         );
+
+        if (mappedOntoDesktop) updateFolder(DESKTOP_PATH);
       };
 
       restoreFsHandles();
     }
-  }, [exists, mapFs, rootFs]);
+  }, [exists, mapFs, rootFs, updateFolder]);
 
   return {
     addFile,

@@ -1,7 +1,12 @@
-import type { Locator, Page, Response } from "@playwright/test";
-import { expect } from "@playwright/test";
-import type { IsShown, MenuItems } from "e2e/constants";
 import {
+  type Locator,
+  type Page,
+  type Response,
+  expect,
+} from "@playwright/test";
+import {
+  type IsShown,
+  type MenuItems,
   BACKGROUND_CANVAS_SELECTOR,
   CALENDAR_LABEL,
   CLOCK_LABEL,
@@ -52,6 +57,17 @@ type TestProps = {
 
 type TestPropsWithBrowser = TestProps & {
   browserName: string;
+};
+
+type TestPropsWithSelection = TestProps & {
+  container?: string;
+  selection: {
+    height: number;
+    up?: boolean;
+    width: number;
+    x: number;
+    y: number;
+  };
 };
 
 type DocumentWithVendorFullscreen = Document & {
@@ -471,9 +487,6 @@ export const contextMenuIsVisible = async ({
 export const desktopIsVisible = async ({ page }: TestProps): Promise<void> =>
   expect(page.locator(DESKTOP_SELECTOR)).toBeVisible();
 
-export const selectionIsVisible = async ({ page }: TestProps): Promise<void> =>
-  expect(page.locator(SELECTION_SELECTOR)).toBeVisible();
-
 export const searchMenuIsHidden = async ({ page }: TestProps): Promise<void> =>
   expect(page.locator(SEARCH_MENU_SELECTOR)).toBeHidden();
 
@@ -760,4 +773,26 @@ export const appIsOpen = async (
 
   await windowsAreVisible({ page });
   await windowTitlebarTextIsVisible(label, { page });
+};
+
+export const selectArea = async ({
+  container = SELECTION_SELECTOR,
+  page,
+  selection,
+}: TestPropsWithSelection): Promise<void> => {
+  const { x = 0, y = 0, width = 0, height = 0, up = false } = selection || {};
+  await page.mouse.move(x, y);
+  await page.mouse.down({ button: "left" });
+  await page.mouse.move(x + width, y + height);
+
+  await expect(page.locator(container)).toBeVisible();
+
+  const boundingBox = await page.locator(container).boundingBox();
+
+  expect(boundingBox?.width).toEqual(width);
+  expect(boundingBox?.height).toEqual(height);
+  expect(boundingBox?.x).toEqual(x);
+  expect(boundingBox?.y).toEqual(y);
+
+  if (up) await page.mouse.up({ button: "left" });
 };

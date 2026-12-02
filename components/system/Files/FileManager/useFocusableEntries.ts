@@ -110,7 +110,7 @@ const useFocusableEntries = (
       if (
         !ctrlKey &&
         !isOnlyFocusedEntry &&
-        button &&
+        button === 0 &&
         x === pageX &&
         y === pageY
       ) {

@@ -1,4 +1,4 @@
-import type { MotionProps } from "framer-motion";
+import { type MotionProps } from "framer-motion";
 import {
   HOME,
   MILLISECONDS_IN_MINUTE,
@@ -53,4 +53,4 @@ export const inRightOutLeft: MotionProps = {
   ...enterExitTransition,
 };
 
-export const SEEN_EVENTS_DEBOUNCE_MS = 16;
+export const SEEN_EVENTS_DEBOUNCE_MS = 16; // 60 FPS == Math.floor(1000 / 60)

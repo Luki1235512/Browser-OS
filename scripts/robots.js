@@ -1,12 +1,15 @@
 const { readdirSync, statSync, writeFileSync } = require("fs");
 const { extname, join } = require("path");
+const { author } = require("../package.json");
 
 const xmlUrls = [];
 
 const buildAppSitemap = (path) => {
   readdirSync(path).forEach((entry) => {
     if (statSync(join(path, entry)).isDirectory()) {
-      xmlUrls.push();
+      xmlUrls.push(
+        `<url><loc>${author.url}/?app=${entry.replace(/-/g, "")}</loc></url>`
+      );
     }
   });
 };
@@ -24,7 +27,15 @@ const buildFileSitemap = (path, excludePaths, callback) => {
         buildFileSitemap(entryPath, excludePaths, callback);
       }
     } else if (![".ini", ".url"].includes(extname(entry).toLowerCase())) {
-      xmlUrls.push(callback(stats.mtime.toISOString().substring(0, 10)));
+      const encodedUrlEntryPath = encodeURI(urlEntryPath);
+
+      xmlUrls.push(
+        callback(
+          `${author.url}/?url=${encodedUrlEntryPath}`,
+          stats.mtime.toISOString().substring(0, 10),
+          `${author.url}/${encodedUrlEntryPath}`
+        )
+      );
     }
   });
 };
@@ -54,6 +65,10 @@ writeFileSync(
   }
 );
 
-writeFileSync("public/robots.txt", {
-  flag: "w",
-});
+writeFileSync(
+  "public/robots.txt",
+  `User-agent: *\nAllow: /\n\nSitemap: ${author.url}/sitemap.xml\n`,
+  {
+    flag: "w",
+  }
+);

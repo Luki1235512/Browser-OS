@@ -1,8 +1,8 @@
+import { useCallback, useRef, useState } from "react";
 import StartButtonIcon from "components/system/Taskbar/StartButton/StartButtonIcon";
 import StyledTaskbarButton from "components/system/Taskbar/StyledTaskbarButton";
 import { START_BUTTON_TITLE } from "components/system/Taskbar/functions";
 import useTaskbarContextMenu from "components/system/Taskbar/useTaskbarContextMenu";
-import { useCallback, useRef, useState } from "react";
 import { DIV_BUTTON_PROPS, ICON_PATH, USER_ICON_PATH } from "utils/constants";
 import { getDpi, imageSrc, imageSrcs, isSafari, label } from "utils/functions";
 
@@ -16,10 +16,10 @@ const StartButton: FC<StartButtonProps> = ({
   toggleStartMenu,
 }) => {
   const [preloaded, setPreloaded] = useState(false);
-  const initializedPreload = useRef(false);
+  const initalizedPreload = useRef(false);
   const preloadIcons = useCallback(async (): Promise<void> => {
-    if (initializedPreload.current) return;
-    initializedPreload.current = true;
+    if (initalizedPreload.current) return;
+    initalizedPreload.current = true;
 
     const supportsImageSrcSet = !isSafari();
     const preloadedLinks = [

@@ -46,7 +46,6 @@ const StyledSections = styled.div<StyledSectionsProps>`
 
   figure.card {
     background-color: hsla(315, 55%, 16%, 60%);
-    border: 1px solid hsla(300, 100%, 95%, 10%);
     border-radius: 5px;
     padding: 8px 12px;
 
@@ -84,7 +83,6 @@ const StyledSections = styled.div<StyledSectionsProps>`
         }
 
         h4 {
-          color: rgb(255, 215, 255);
           font-size: 11px;
           font-weight: 400;
           padding-left: 2px;

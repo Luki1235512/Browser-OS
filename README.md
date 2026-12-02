@@ -27,9 +27,9 @@ Check out the live demo of the application [here](https://cute-os.vercel.app/).
   - Screen Capture
 - Keyboard Shortcuts
   - CTRL+C, CTRL+V, CTRL+X, CTRL+A, Delete
-  - In Fullscreen: Windows Key, Windows Key + R
   - F2, F5, Backspace, Arrows, Enter
   - SHIFT+CTRL+R, SHIFT+F10, SHIFT+F12
+  - In Fullscreen: Windows Key, Windows Key + R
 - File information tooltips
 - Allow sorting by name, size, type or date
   - Persists icon position/sort order
@@ -150,9 +150,9 @@ Check out the live demo of the application [here](https://cute-os.vercel.app/).
 ### Photos
 
 - [Supported Formats](https://developer.mozilla.org/en-US/docs/Web/HTML/Element/img#supported_image_formats)
-- [JPEG XL](https://github.com/niutech/jxl.js) (**_.jxl_**)
-- [QOI](https://gist.github.com/nicolaslegland/f0577cb49b1e56b729a2c0fc0aa151ba) (**_.qoi_**)
-- [TIFF](https://github.com/photopea/UTIF.js) (**_.tif, .tiff_**)
+  - [JPEG XL](https://github.com/niutech/jxl.js) (**_.jxl_**)
+  - [QOI](https://gist.github.com/nicolaslegland/f0577cb49b1e56b729a2c0fc0aa151ba) (**_.qoi_**)
+  - [TIFF](https://github.com/photopea/UTIF.js) (**_.tif, .tiff_**)
 - Fullscreen & [Zoom](https://github.com/anvaka/panzoom)
 
 ### [Ruffle](https://ruffle.rs/) (**_.swf, .spl_**)
@@ -226,7 +226,7 @@ Check out the live demo of the application [here](https://cute-os.vercel.app/).
 
 - Port of the classic first-person shooter
 
-# Try It
+# Try It 🚀
 
 ##### Requirements
 
@@ -250,8 +250,6 @@ yarn start
 ```
 
 ##### Docker
-
-- [Docker Desktop](https://www.docker.com/products/docker-desktop)
 
 ```
 docker build -t cute-os .
