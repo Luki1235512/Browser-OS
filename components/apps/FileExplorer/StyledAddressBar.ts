@@ -1,7 +1,6 @@
 import styled from "styled-components";
 
 const StyledAddressBar = styled.div`
-  background-color: rgb(250, 180, 255);
   background-position: 2px 5px;
   background-repeat: no-repeat;
   background-size: 16px;

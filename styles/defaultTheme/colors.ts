@@ -9,14 +9,14 @@ const colors = {
     borderFocusedHover: "hsla(205, 95%, 100%, 25%)",
     text: "#FFF",
     textShadow: `
-    0 0 1px rgba(0, 0, 0, 75%),
-    0 0 2px rgba(0, 0, 0, 50%),
+      0 0 1px rgba(0, 0, 0, 75%),
+      0 0 2px rgba(0, 0, 0, 50%),
 
-    0 1px 3px rgba(0, 0, 0, 75%),
-    0 1px 3px rgba(0, 0, 0, 50%),
+      0 1px 1px rgba(0, 0, 0, 75%),
+      0 1px 2px rgba(0, 0, 0, 50%),
 
-    0 2px 3px rgba(0, 0, 0, 75%),
-    0 2px 3px rgba(0, 0, 0, 50%)`,
+      0 2px 1px rgba(0, 0, 0, 75%),
+      0 2px 2px rgba(0, 0, 0, 50%)`,
   },
   highlight: "hsla(312, 69%, 87%)",
   highlightBackground: "hsla(312, 69% 57%, 25%)",

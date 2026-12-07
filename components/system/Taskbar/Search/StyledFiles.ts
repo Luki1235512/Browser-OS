@@ -32,7 +32,6 @@ const StyledFiles = styled.figure`
 
       &:hover {
         background-color: hsla(300, 100%, 40%, 40%);
-        border-color: hsla(300, 100%, 80%, 40%);
       }
     }
   }
