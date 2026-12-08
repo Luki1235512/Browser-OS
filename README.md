@@ -237,7 +237,7 @@ Check out the live demo of the application [here](https://cute-os.vercel.app/).
 
 ```
 yarn install
-yarn build:fs
+yarn build:prebuild
 yarn dev
 ```
 
